@@ -17,18 +17,68 @@ Here is the project demo video link : https://youtu.be/64LebJqiT9E :)
 - Real-time image prediction
 - Upload image from device
 - Live camera capture support
+  
+  <br>
+  <img width="500" height="500" alt="upload_full" src="https://github.com/user-attachments/assets/32825e10-71ef-4a9b-9dac-98358af8a302" />
+  <br>
+  
 - Image cropping before prediction
+  
+  <br>
+  <img width="500" height="500" alt="crop_feature" src="https://github.com/user-attachments/assets/7bdda39e-2640-40c2-8718-ce2f7bc8f58d" />
+  <br>
+  
 - Grad-CAM heatmap visualization
+  
+  <br>
+  <img width="500" height="500" alt="heatmap_feature" src="https://github.com/user-attachments/assets/033b1f23-9f34-4b74-a54f-3a94f30cc23c" />
+  <br>
+  
 - Prediction confidence score
 - Automatic disposal instructions
+  
+  <br>
+  <img width="500" height="500" alt="predict_full" src="https://github.com/user-attachments/assets/0bd4934b-9790-403f-aae3-225992564fd5" />
+  <br>
+  
 - Dashboard analytics
+  
+  <br>
+  <img width="500" height="500" alt="dashboard_full" src="https://github.com/user-attachments/assets/59006fc6-fea1-4d05-8346-26cb00de33d3" />
+  <br>
+  
 - SQLite database integration
 - PDF report export with images
+  
+  <br>
+  <img width="500" height="500" alt="report" src="https://github.com/user-attachments/assets/bec2be89-8880-4adb-a533-37fdb0988719" />
+  <br>
+  
 - Email report generation
+  
+  <br>
+  <img width="500" height="500" alt="email" src="https://github.com/user-attachments/assets/83e19613-a872-4118-ab12-03ffd7a370e9" />
+  <br>
+  
 - Automatic low-confidence email alerts
+  
+  <br>
+  <img width="500" height="500" alt="low_conf_mail" src="https://github.com/user-attachments/assets/af7d6707-39ba-44c0-b0f7-52edef5f31c9" />
+  <br>
+  
 - Feedback correction system
+  
+  <br>
+  <img width="500" height="500" alt="low_confidence" src="https://github.com/user-attachments/assets/a8bb8881-2e5a-4418-8759-59b1601558bb" />
+  <br>
+  
 - Responsive modern UI
-- Test Accuracy of 98.71 
+- Test Accuracy of 98.71
+  
+  <br>
+  <img width="500" height="500" alt="test_acc" src="https://github.com/user-attachments/assets/a71077f2-9042-469a-8341-5e3b99a07753" />
+  <br>
+  
 
 ---
 
