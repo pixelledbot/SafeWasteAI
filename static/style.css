@@ -1607,3 +1607,36 @@ body {
   background:#fee2e2;
   color:#991b1b;
 }
+
+/* Make camera panel as wide as the bottom sections */
+.upload-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+    gap: 20px;
+}
+
+.camera-panel {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+}
+
+.camera-view {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.camera-view video {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+/* Keep the upload panel equally wide */
+.upload-grid > .upload-panel {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}

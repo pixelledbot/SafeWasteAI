@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#136b14">
+  <title>IoT Monitoring | SafeWaste AI</title>
+
+  <style>
+    :root {
+      --primary: #136b14;
+      --primary-dark: #0d5010;
+      --primary-light: #eaf5e9;
+      --background: #f5f7f3;
+      --surface: #ffffff;
+      --text: #1f2b1f;
+      --muted: #6b756a;
+      --border: #e0e7dd;
+      --success: #218838;
+      --warning: #e5a000;
+      --radius: 16px;
+      --shadow: 0 4px 18px rgba(26, 60, 25, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--background);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .navbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      color: var(--primary);
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--primary);
+    }
+
+    .container {
+      width: min(1200px, 90%);
+      margin: 32px auto;
+    }
+
+    .page-heading {
+      margin-bottom: 26px;
+    }
+
+    .page-heading h1 {
+      color: var(--primary-dark);
+      font-size: clamp(1.7rem, 3vw, 2.3rem);
+      margin-bottom: 6px;
+    }
+
+    .page-heading p {
+      color: var(--muted);
+      max-width: 750px;
+    }
+
+    .connection-notice {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 18px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .connection-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--warning);
+      flex-shrink: 0;
+    }
+
+    .connection-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .connection-message {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .panel,
+    .metric,
+    .hardware-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .panel-head h2 {
+      color: var(--primary-dark);
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+    }
+
+    .panel-desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 6px 11px;
+      border-radius: 20px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* CATEGORY DETECTION LEFT + METRICS RIGHT */
+
+    .detection-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+
+    .detection-panel {
+      margin-bottom: 0;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .detection-panel .prediction-box {
+      flex: 1;
+    }
+
+    .prediction-box {
+      padding: 24px;
+      border-radius: 13px;
+      background: #f8fbf6;
+      border: 1px solid #dcebd8;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 220px;
+    }
+
+    .prediction-label {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    .prediction-category {
+      color: var(--primary);
+      font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+      font-weight: 800;
+      overflow-wrap: anywhere;
+      margin-bottom: 22px;
+    }
+
+    .prediction-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .meta-cell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      min-width: 0;
+    }
+
+    .meta-cell span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-bottom: 5px;
+    }
+
+    .meta-cell strong {
+      display: block;
+      color: var(--text);
+      font-size: 0.95rem;
+      overflow-wrap: anywhere;
+    }
+
+    .summary-side {
+      display: grid;
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .metric {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .metric-value {
+      color: var(--primary);
+      font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+      font-weight: 800;
+      overflow-wrap: anywhere;
+      margin-bottom: 8px;
+    }
+
+    .metric-detail {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    /* PIPELINE */
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .pipeline-step {
+      padding: 18px;
+      background: #fafcf9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-width: 0;
+    }
+
+    .step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 10px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .pipeline-step h3 {
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+      color: var(--primary-dark);
+    }
+
+    .pipeline-step p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* HARDWARE */
+
+    .hardware-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .hardware-card {
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .hardware-image {
+      width: 100%;
+      height: 190px;
+      object-fit: contain;
+      display: block;
+      padding: 12px;
+      background: #f8faf7;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hardware-image-placeholder {
+      width: 100%;
+      height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: #f8faf7;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .hardware-info {
+      padding: 16px;
+    }
+
+    .hardware-info h3 {
+      font-size: 1rem;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .hardware-info p {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 24px 5%;
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+      background: var(--surface);
+    }
+
+    @media (max-width: 900px) {
+      .hardware-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .pipeline {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .detection-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-side {
+        grid-template-rows: auto auto;
+      }
+
+      .detection-panel .prediction-box {
+        min-height: 200px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .navbar {
+        align-items: flex-start;
+      }
+
+      .nav-links {
+        gap: 12px;
+      }
+
+      .container {
+        width: 92%;
+        margin-top: 24px;
+      }
+
+      .panel {
+        padding: 18px;
+      }
+
+      .hardware-grid,
+      .pipeline {
+        grid-template-columns: 1fr;
+      }
+
+      .prediction-box,
+      .metric {
+        padding: 18px;
+      }
+
+      .prediction-meta {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .detection-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: stretch;
+  margin-bottom: 24px;
+}
+
+.detection-panel,
+.ir-panel {
+  margin-bottom: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.detection-panel .prediction-box {
+  flex: 1;
+}
+
+/* IR status section */
+.ir-status-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 18px;
+  background: #f8fbf6;
+  border: 1px solid #dcebd8;
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+
+.ir-indicator {
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  border-radius: 50%;
+  background: #e5a000;
+  margin-top: 6px;
+  box-shadow: 0 0 0 5px rgba(229, 160, 0, 0.12);
+}
+
+.ir-status-content {
+  min-width: 0;
+}
+
+.ir-status-label {
+  font-size: 0.8rem;
+  color: #6b756a;
+  margin-bottom: 4px;
+}
+
+.ir-status-content h3 {
+  font-size: 1.45rem;
+  color: #136b14;
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+
+.ir-status-content > p:last-child {
+  color: #6b756a;
+  font-size: 0.86rem;
+}
+
+/* IR detail rows */
+/* HARDWARE STATUS - VERTICAL LIGHT GREEN BOXES */
+.ir-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
+
+.ir-detail-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    width: 100%;
+    min-height: 85px;
+    padding: 16px 20px;
+    box-sizing: border-box;
+    background: #eaf5e9;
+    border: 1px solid #c9e2c5;
+    border-radius: 10px;
+}
+
+.ir-detail-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    background: #d3ebd0;
+    color: var(--primary-dark);
+    font-weight: 800;
+    font-size: 14px;
+}
+
+.ir-detail-item h4 {
+    margin: 0 0 5px;
+    color: var(--primary-dark);
+    font-size: 0.95rem;
+}
+
+.ir-detail-item p {
+    margin: 0;
+    color: var(--text);
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.ir-note {
+  margin-top: auto;
+  padding-top: 16px;
+  color: #6b756a;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+/* Side-by-side preview and IR detection */
+.detection-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: stretch;
+  margin-bottom: 24px;
+}
+
+.detection-panel,
+.ir-panel {
+  min-width: 0;
+  margin-bottom: 0;
+}
+@media (max-width: 600px) {
+    .ir-details {
+        grid-template-columns: 1fr;
+    }
+
+    .ir-detail-item {
+        flex-direction: row;
+        justify-content: flex-start;
+        text-align: left;
+        gap: 14px;
+    }
+}
+/* Stack only on smaller screens */
+@media (max-width: 760px) {
+  .detection-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.detected-image-container {
+  width: 100%;
+  height: 220px;
+  margin-bottom: 20px;
+  border: 1px solid #e0e7dd;
+  border-radius: 12px;
+  background: #f8fbf6;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.detected-item-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 10px;
+}
+
+.image-placeholder {
+  text-align: center;
+  padding: 20px;
+  color: #6b756a;
+}
+
+.image-placeholder span {
+  font-weight: 700;
+  color: #136b14;
+}
+
+.image-placeholder p {
+  font-size: 0.85rem;
+  margin-top: 6px;
+}
+
+.camera-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.camera-btn {
+  border: none;
+  border-radius: 9px;
+  padding: 11px 15px;
+  background: #136b14;
+  color: white;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.camera-btn:hover {
+  background: #0d5010;
+}
+
+.camera-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.camera-stop {
+  background: #596257;
+}
+
+.camera-stop:hover {
+  background: #41483f;
+}
+
+.camera-message {
+  font-size: 0.84rem;
+  color: #6b756a;
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+
+#phoneCamera {
+  background: #172017;
+}
+
+@media (max-width: 560px) {
+  .camera-controls {
+    flex-direction: column;
+  }
+
+  .camera-btn {
+    width: 100%;
+  }
+}
+/* SIMPLE VERTICAL CONVEYOR WORKFLOW */
+.workflow-flow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0;
+  padding: 8px 10px;
+}
+
+.workflow-stage {
+  width: 100%;
+  max-width: 760px;
+  padding: 8px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+.workflow-stage h3 {
+  color: var(--primary-dark);
+  font-size: 1rem;
+  margin-bottom: 3px;
+}
+
+.workflow-stage p {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.workflow-arrow {
+  color: var(--primary-dark);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 1px 0;
+}
+
+/* CONVEYOR WORKFLOW FLOWCHART */
+.workflow-flow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0;
+  padding: 8px 10px;
+}
+
+.workflow-stage {
+  width: 100%;
+  max-width: 760px;
+  padding: 13px 18px;
+  background: #eaf5e9;
+  border: 1px solid #c9e2c5;
+  border-radius: 8px;
+}
+
+.workflow-stage h3 {
+  color: var(--primary-dark);
+  font-size: 1rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.workflow-stage p {
+  color: var(--text);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.workflow-arrow {
+  color: var(--primary-dark);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.3;
+  padding: 3px 0;
+}
+
+@media (max-width: 560px) {
+  .workflow-stage {
+    padding: 12px;
+  }
+
+  .workflow-stage h3 {
+    font-size: 0.94rem;
+  }
+
+  .workflow-stage p {
+    font-size: 0.82rem;
+  }
+}
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <a href="{{ url_for('home') }}" class="brand">SafeWaste AI</a>
+
+    <div class="nav-links">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('upload') }}">Classification</a>
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('iot') }}" class="active">IoT Monitoring</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="page-heading">
+      <h1>IoT Monitoring</h1>
+      <p>
+        Monitor the conveyor system, hardware status, and AI-based
+        biomedical waste classification and sorting in one place.
+      </p>
+    </header>
+
+    <section class="connection-notice" aria-live="polite">
+      <span class="connection-dot" id="connectionDot"></span>
+      <div>
+        <p class="connection-title" id="connectionLabel">AWAITING DATA</p>
+        <p class="connection-message" id="connectionMessage">
+          Waiting for the latest system status.
+        </p>
+      </div>
+    </section>
+
+    <!-- LEFT: CATEGORY DETECTION | RIGHT: TWO VERTICALLY STACKED METRICS -->
+   <section class="detection-layout">
+
+  <!-- LEFT: CATEGORY DETECTION -->
+  <article class="panel detection-panel">
+    <div class="panel-head">
+      <div>
+        <h2>Category Detection</h2>
+        <p class="panel-desc">Most recent AI model prediction</p>
+      </div>
+      <span class="tag">AI Inference</span>
+    </div>
+
+    <div class="prediction-box" aria-live="polite">
+
+      <!-- Detected Item Image -->
+<div class="detected-image-container" id="detectedImageContainer">
+
+  <video
+    id="phoneCamera"
+    class="detected-item-image"
+    autoplay
+    playsinline
+    muted
+    style="display: none;"
+  ></video>
+
+  <img
+    id="detectedItemImage"
+    class="detected-item-image"
+    src=""
+    alt="Captured biomedical waste item"
+    style="display: none;"
+  >
+
+  <div id="imagePlaceholder" class="image-placeholder">
+    <span>Image Preview</span>
+    <p>Start your phone camera to capture a waste item.</p>
+  </div>
+
+</div>
+
+<div class="camera-controls">
+  <button type="button" id="startCameraBtn" class="camera-btn">
+    Open Phone Camera
+  </button>
+
+  <button type="button" id="captureBtn" class="camera-btn" disabled>
+    Capture & Classify
+  </button>
+
+  <button type="button" id="stopCameraBtn" class="camera-btn camera-stop" disabled>
+    Stop Camera
+  </button>
+</div>
+
+
+<p id="cameraMessage" class="camera-message" aria-live="polite">
+  Camera is not active.
+</p>
+
+<!-- LATEST AI PREDICTION -->
+<div class="prediction-meta">
+  <div class="meta-cell">
+    <span>Recent Predicted Category</span>
+    <strong id="predictionCategory">Awaiting result</strong>
+  </div>
+
+  <div class="meta-cell">
+    <span>Confidence</span>
+    <strong id="predictionConfidence">Not available</strong>
+  </div>
+
+  <div class="meta-cell">
+    <span>Prediction Time</span>
+    <strong id="predictionTime">Not available</strong>
+  </div>
+</div>
+
+<canvas id="phoneCameraCanvas" hidden></canvas>
+
+  </div>
+</article>
+
+<!-- RIGHT: IR, DC GEARED MOTOR AND SERVO STATUS -->
+<article class="panel ir-panel">
+    <div class="panel-head">
+      <div>
+        <h2>Hardware Status</h2>
+        <p class="panel-desc">Live status of the sensing and sorting components</p>
+      </div>
+      <span class="tag">IoT Hardware</span>
+    </div>
+
+    <div class="ir-details">
+      <div class="ir-detail-item">
+        <span class="ir-detail-icon">01</span>
+        <div>
+          <h4>IR Status</h4>
+          <p id="irStatus">Awaiting sensor data.</p>
+        </div>
+      </div>
+
+      <div class="ir-detail-item">
+        <span class="ir-detail-icon">02</span>
+        <div>
+          <h4>Conveyor Status</h4>
+          <p id="dcMotorStatus">Awaiting motor data.</p>
+        </div>
+      </div>
+
+      <div class="ir-detail-item">
+        <span class="ir-detail-icon">03</span>
+        <div>
+          <h4>Servo Motor Status</h4>
+          <p id="servoMotorStatus">Awaiting servo data.</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="ir-note">
+      The IR sensor detects the presence of an item, the DC geared motor
+      drives the conveyor belt, and the servo motor positions the sorting
+      mechanism according to the AI-predicted waste category.
+    </p>
+  </article>
+</section>
+
+<!-- CONVEYOR WORKFLOW -->
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Conveyor Workflow</h2>
+      <p class="panel-desc">
+        Sequence followed when an item enters the system
+      </p>
+    </div>
+    <span class="tag">System pipeline</span>
+  </div>
+
+  <div class="workflow-flow">
+
+    <div class="workflow-stage">
+      <h3>Waste Input & Conveyor Belt</h3>
+      <p>
+        Waste object is placed on the conveyor belt driven by
+        DC geared motor and BTS7960 motor driver.
+      </p>
+    </div>
+
+    <div class="workflow-arrow">↓</div>
+
+    <div class="workflow-stage">
+      <h3>IR Sensor Object Detection</h3>
+      <p>
+        IR sensor detects the incoming waste object near
+        the inspection area.
+      </p>
+    </div>
+
+    <div class="workflow-arrow">↓</div>
+
+    <div class="workflow-stage">
+      <h3>Camera Image Capture</h3>
+      <p>
+        Camera captures an image of the detected waste object.
+      </p>
+    </div>
+
+    <div class="workflow-arrow">↓</div>
+
+    <div class="workflow-stage">
+      <h3>AI-Based Waste Classification</h3>
+      <p>
+        AI classification module analyzes the image to identify
+        the waste category.
+      </p>
+    </div>
+
+    <div class="workflow-arrow">↓</div>
+
+    <div class="workflow-stage">
+      <h3>ESP32 Hardware Controller</h3>
+      <p>
+        ESP32 processes the classification result and manages
+        conveyor and sorting control signals.
+      </p>
+    </div>
+
+    <div class="workflow-arrow">↓</div>
+
+    <div class="workflow-stage">
+      <h3>MG996R Servo Sorting Mechanism</h3>
+      <p>
+        Servo motor positions the sorting mechanism to direct
+        waste to the corresponding collection section.
+      </p>
+    </div>
+
+    <div class="workflow-arrow">↓</div>
+
+    <div class="workflow-stage">
+      <h3>Flask Web Application & Dashboard</h3>
+      <p>
+        Supports image-based classification interaction and
+        displays system-related monitoring information.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+    <!-- HARDWARE OVERVIEW -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Hardware Overview</h2>
+          <p class="panel-desc">
+            Components used in the SafeWaste AI IoT prototype
+          </p>
+        </div>
+        <span class="tag">Hardware</span>
+      </div>
+
+      <div class="hardware-grid">
+
+        <article class="hardware-card">
+          <img
+            src="{{ url_for('static', filename='esp.png') }}"
+            alt="ESP32 DevKit"
+            class="hardware-image"
+            loading="lazy"
+          >
+          <div class="hardware-info">
+            <h3>ESP32 DevKit</h3>
+            <p>Controls the conveyor motor and processes the IR sensor signal.</p>
+          </div>
+        </article>
+
+        <article class="hardware-card">
+          <img
+            src="{{ url_for('static', filename='bts.jpg') }}"
+            alt="BTS7960 motor driver"
+            class="hardware-image"
+            loading="lazy"
+          >
+          <div class="hardware-info">
+            <h3>BTS7960 Motor Driver</h3>
+            <p>Provides motor-driving control for the conveyor belt.</p>
+          </div>
+        </article>
+
+        <article class="hardware-card">
+          <img
+            src="{{ url_for('static', filename='motor.jpg') }}"
+            alt="12 volt DC geared motor"
+            class="hardware-image"
+            loading="lazy"
+          >
+          <div class="hardware-info">
+            <h3>12V DC Geared Motor</h3>
+            <p>Moves the conveyor belt to transport waste items.</p>
+          </div>
+        </article>
+
+        <article class="hardware-card">
+          <img
+            src="{{ url_for('static', filename='irsensor.jpg') }}"
+            alt="IR obstacle detection sensor"
+            class="hardware-image"
+            loading="lazy"
+          >
+          <div class="hardware-info">
+            <h3>IR Obstacle Sensor</h3>
+            <p>Detects an item when it reaches the image-capture position.</p>
+          </div>
+        </article>
+
+        <article class="hardware-card">
+          <img
+            src="{{ url_for('static', filename='battery.jpg') }}"
+            alt="12V Battery"
+            class="hardware-image"
+            loading="lazy"
+          >
+          <div class="hardware-info">
+            <h3>12V Battery</h3>
+            <p>Provides power for the entire IoT system.</p>
+          </div>
+        </article>
+
+        <article class="hardware-card">
+          <img
+            src="{{ url_for('static', filename='servo.jpg') }}"
+            alt="Servo Motor"
+            class="hardware-image"
+            loading="lazy"
+          >
+          <div class="hardware-info">
+            <h3>Servo Motor</h3>
+            <p>Positions the sorting mechanism according to the predicted biomedical waste category.</p>
+          </div>
+        </article>
+
+        <article class="hardware-card">
+          <img
+            src="{{ url_for('static', filename='buck.jpg') }}"
+            alt="Buck Convertor"
+            class="hardware-image"
+            loading="lazy"
+          >
+          <div class="hardware-info">
+            <h3>Buck Convertor</h3>
+            <p>Converts the input voltage to a lower output voltage for the IoT system.</p>
+          </div>
+        </article>
+
+        <article class="hardware-card">
+          <img
+            src="{{ url_for('static', filename='bins.jpg') }}"
+            alt="Waste Collection Bin"
+            class="hardware-image"
+            loading="lazy"
+          >
+          <div class="hardware-info">
+            <h3>Waste Collection Bins</h3>
+            <p>Provide separate collection sections for the classified biomedical waste categories.</p>
+          </div>
+        </article>
+
+        <article class="hardware-card">
+          <img
+            src="{{ url_for('static', filename='prototype.jpg') }}"
+            alt="SafeWaste AI IoT prototype"
+            class="hardware-image"
+            loading="lazy"
+          >
+          <div class="hardware-info">
+            <h3>Complete Prototype</h3>
+            <p>Integrates item detection, image classification, and conveyor operation.</p>
+          </div>
+        </article>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    SafeWaste AI · Biomedical Waste Classification and IoT Monitoring
+  </footer>
+
+  <script>
+    function setText(id, value, fallback) {
+      const node = document.getElementById(id);
+
+      if (!node) return;
+
+      node.textContent =
+        value === undefined || value === null || value === ''
+          ? fallback
+          : String(value);
+    }
+
+    async function refreshStatus() {
+      try {
+        const response = await fetch('/iot/status', {
+          headers: {
+            'Accept': 'application/json'
+          },
+          cache: 'no-store'
+        });
+
+        if (!response.ok) {
+          throw new Error('Status endpoint unavailable');
+        }
+
+        const data = await response.json();
+        
+        const imageElement = document.getElementById('detectedItemImage');
+const imagePlaceholder = document.getElementById('imagePlaceholder');
+
+if (data.image_url && imageElement) {
+  imageElement.onload = () => {
+    imageElement.style.display = 'block';
+    if (imagePlaceholder) imagePlaceholder.style.display = 'none';
+  };
+
+  imageElement.onerror = () => {
+    imageElement.style.display = 'none';
+    if (imagePlaceholder) imagePlaceholder.style.display = 'block';
+  };
+
+  // Avoid reloading the same image every 3 seconds.
+  if (!imageElement.src.endsWith(data.image_url)) {
+    imageElement.src = data.image_url;
+  }
+}
+
+        const connected = data.connected === true;
+
+        setText(
+          'connectionLabel',
+          connected ? 'CONNECTED' : 'AWAITING DATA',
+          'AWAITING DATA'
+        );
+
+        setText(
+          'connectionMessage',
+          data.message,
+          connected
+            ? 'Status received from the backend.'
+            : 'Backend has not reported a connected device.'
+        );
+
+        setText(
+          'metricCategory',
+          data.category,
+          'Awaiting result'
+        );
+
+        setText(
+          'predictionCategory',
+          data.category,
+          'Awaiting detection'
+        );
+
+        let confidence = data.confidence;
+
+if (typeof confidence === 'number') {
+  // Convert fractions such as 0.9871 to 98.71%.
+  if (confidence <= 1) {
+    confidence *= 100;
+  }
+
+  confidence = confidence.toFixed(2) + '%';
+}
+
+        setText(
+          'predictionConfidence',
+          confidence,
+          'Not available'
+        );
+
+        setText(
+          'predictionTime',
+          data.timestamp,
+          'Not available'
+        );
+
+        const objectStatus =
+          data.object_detected === true
+            ? 'Detected'
+            : data.object_detected === false
+              ? 'Not detected'
+              : 'Awaiting signal';
+
+        setText(
+          'irStatus',
+          data.ir_status,
+          data.object_detected === true
+            ? 'Object detected by IR sensor.'
+            : data.object_detected === false
+              ? 'No object detected.'
+              : 'Awaiting sensor data.'
+        );
+
+        setText(
+          'dcMotorStatus',
+          data.dc_motor_status,
+          'Awaiting motor data.'
+        );
+
+        setText(
+          'servoMotorStatus',
+          data.servo_motor_status,
+          'Awaiting servo data.'
+        );
+
+        const connectionDot = document.getElementById('connectionDot');
+
+        if (connectionDot) {
+          connectionDot.style.background = connected
+            ? 'var(--success)'
+            : 'var(--warning)';
+        }
+
+      } catch (error) {
+        setText(
+          'connectionLabel',
+          'AWAITING DATA',
+          'AWAITING DATA'
+        );
+
+        setText(
+          'connectionMessage',
+          'Unable to retrieve the latest system status.',
+          'Waiting for system status.'
+        );
+
+        const connectionDot = document.getElementById('connectionDot');
+
+        if (connectionDot) {
+          connectionDot.style.background = 'var(--warning)';
+        }
+      }
+    }
+    // =====================================
+// PHONE CAMERA + AI CLASSIFICATION
+// =====================================
+
+let phoneCameraStream = null;
+
+const phoneCamera = document.getElementById('phoneCamera');
+const detectedItemImage = document.getElementById('detectedItemImage');
+const imagePlaceholder = document.getElementById('imagePlaceholder');
+const phoneCameraCanvas = document.getElementById('phoneCameraCanvas');
+
+const startCameraBtn = document.getElementById('startCameraBtn');
+const captureBtn = document.getElementById('captureBtn');
+const stopCameraBtn = document.getElementById('stopCameraBtn');
+const cameraMessage = document.getElementById('cameraMessage');
+
+function setCameraMessage(message) {
+  cameraMessage.textContent = message;
+}
+
+startCameraBtn.addEventListener('click', async () => {
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error(
+        'Camera access is unavailable. Open the website using HTTPS.'
+      );
+    }
+
+    phoneCameraStream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        facingMode: { ideal: 'environment' },
+        width: { ideal: 1280 },
+        height: { ideal: 720 }
+      }
+    });
+
+    phoneCamera.srcObject = phoneCameraStream;
+
+    phoneCamera.style.display = 'block';
+    detectedItemImage.style.display = 'none';
+    imagePlaceholder.style.display = 'none';
+
+    await phoneCamera.play();
+
+    startCameraBtn.disabled = true;
+    captureBtn.disabled = false;
+    stopCameraBtn.disabled = false;
+
+    setCameraMessage(
+      'Camera ready. Position the waste item and tap Capture & Classify.'
+    );
+
+  } catch (error) {
+    setCameraMessage('Could not open camera: ' + error.message);
+  }
+});
+
+captureBtn.addEventListener('click', async () => {
+  if (!phoneCameraStream || !phoneCamera.videoWidth) {
+    setCameraMessage('Please open the camera and wait for the preview.');
+    return;
+  }
+
+  captureBtn.disabled = true;
+  setCameraMessage('Capturing image and running AI classification...');
+
+  try {
+    const width = phoneCamera.videoWidth;
+    const height = phoneCamera.videoHeight;
+
+    phoneCameraCanvas.width = width;
+    phoneCameraCanvas.height = height;
+
+    const context = phoneCameraCanvas.getContext('2d');
+
+    context.drawImage(phoneCamera, 0, 0, width, height);
+
+    const imageBlob = await new Promise((resolve, reject) => {
+      phoneCameraCanvas.toBlob(
+        blob => blob
+          ? resolve(blob)
+          : reject(new Error('Could not capture image.')),
+        'image/jpeg',
+        0.90
+      );
+    });
+
+    const formData = new FormData();
+    formData.append('image', imageBlob, 'phone_capture.jpg');
+
+    const response = await fetch('/iot/phone-predict', {
+      method: 'POST',
+      body: formData
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || result.status !== 'success') {
+      throw new Error(result.message || 'Classification failed.');
+    }
+
+    // Display the captured photo.
+    detectedItemImage.src = result.image_url;
+    detectedItemImage.style.display = 'block';
+
+    // Hide live preview and placeholder after a successful prediction.
+    phoneCamera.style.display = 'none';
+    imagePlaceholder.style.display = 'none';
+
+    // Display AI prediction.
+    setText('predictionCategory', result.prediction, 'Unknown');
+    setText(
+      'predictionConfidence',
+      Number(result.confidence).toFixed(2) + '%',
+      'Not available'
+    );
+    setText('predictionTime', result.timestamp, 'Not available');
+
+    setCameraMessage(
+      'Classification complete. Detected: ' +
+      result.prediction +
+      ' (' +
+      Number(result.confidence).toFixed(2) +
+      '% confidence).'
+    );
+
+  } catch (error) {
+    setCameraMessage('Error: ' + error.message);
+  } finally {
+    captureBtn.disabled = !phoneCameraStream;
+  }
+});
+
+stopCameraBtn.addEventListener('click', () => {
+  if (phoneCameraStream) {
+    phoneCameraStream.getTracks().forEach(track => track.stop());
+    phoneCameraStream = null;
+  }
+
+  phoneCamera.srcObject = null;
+  phoneCamera.style.display = 'none';
+
+  startCameraBtn.disabled = false;
+  captureBtn.disabled = true;
+  stopCameraBtn.disabled = true;
+
+  // Keep the last captured image visible.
+  setCameraMessage('Camera stopped.');
+});
+
+window.addEventListener('pagehide', () => {
+  if (phoneCameraStream) {
+    phoneCameraStream.getTracks().forEach(track => track.stop());
+  }
+});
+    refreshStatus();
+    window.setInterval(refreshStatus, 3000);
+  </script>
+</body>
+</html>

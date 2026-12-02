@@ -48,10 +48,66 @@
     <form action="/predict" method="POST" enctype="multipart/form-data" id="scanForm">
       <input type="file" name="image" id="fileInput" accept="image/*" hidden>
       <!-- Hidden field to receive canvas capture -->
-      <input type="hidden" name="captured" id="capturedData">
+<input type="hidden" name="captured" id="capturedData">
 
+<!-- TWO COLUMN: Upload | Camera -->
+<div class="upload-grid">
+
+  <!-- ===== RIGHT: Live Camera ===== -->
+        <div class="upload-panel camera-panel">
+          <div class="upload-panel-title">
+            <div class="panel-icon pi-green"></div>
+            LIVE CAMERA
+          </div>
+
+          <div class="camera-view">
+            <div class="camera-placeholder" id="camPlaceholder">
+              <div class="cam-icon">📷</div>
+              <p>Camera is off. Click "Start Camera" to begin.</p>
+            </div>
+            <video id="video" autoplay playsinline muted></video>
+            <!-- Capture overlay flash -->
+            <div id="flashOverlay" style="position:absolute;inset:0;background:white;opacity:0;pointer-events:none;border-radius:var(--radius-lg);transition:opacity 0.15s;"></div>
+          </div>
+
+          <!-- Captured preview -->
+          <div class="file-preview" id="capturePreview" style="margin-bottom: 16px;">
+            <img id="capturedImg" src="" alt="Captured">
+            <p class="file-preview-name">Image captured </p>
+            <button
+  type="button"
+  class="btn btn-primary btn-sm"
+  onclick="cropCapturedImage()"
+  style="margin-top:10px; width:100%;"
+>
+  Crop Captured Image
+</button>
+
+          </div>
+
+          <div class="camera-controls">
+  <button type="button" class="btn btn-secondary" id="startCamBtn" onclick="startCamera()">
+    Start Camera
+  </button>
+
+  <button type="button" class="btn btn-primary" id="captureBtn" onclick="capture()" disabled>
+    Capture
+  </button>
+
+  <button type="button" class="btn btn-outline btn-sm" id="stopCamBtn" onclick="stopCamera()" style="display:none;">
+    Stop
+  </button>
+
+  <button type="submit" class="predict-btn" id="cameraPredictBtn">
+    Predict
+  </button>
+
+  <pre id="cameraInfo" style="white-space: pre-wrap; font-size: 14px;"></pre>
+</div>
+        </div>
+      </div>
+<br>
       <!-- TWO COLUMN: Upload | Camera -->
-      <div class="upload-grid">
 
         <!-- ===== LEFT: File Upload ===== -->
         <div class="upload-panel">
@@ -82,7 +138,7 @@
     onclick="cropUploadedImage()"
     style="flex:1;"
   >
-    ✂ Crop
+    Crop
   </button>
 
   <button
@@ -91,58 +147,14 @@
     onclick="clearFile()"
     style="flex:1;"
   >
-    ✕ Remove
+    Remove
   </button>
 
 </div>
           </div>
         </div>
 
-        <!-- ===== RIGHT: Live Camera ===== -->
-        <div class="upload-panel camera-panel">
-          <div class="upload-panel-title">
-            <div class="panel-icon pi-green">📷</div>
-            LIVE CAMERA
-          </div>
-
-          <div class="camera-view">
-            <div class="camera-placeholder" id="camPlaceholder">
-              <div class="cam-icon">📷</div>
-              <p>Camera is off. Click "Start Camera" to begin.</p>
-            </div>
-            <video id="video" autoplay playsinline muted></video>
-            <!-- Capture overlay flash -->
-            <div id="flashOverlay" style="position:absolute;inset:0;background:white;opacity:0;pointer-events:none;border-radius:var(--radius-lg);transition:opacity 0.15s;"></div>
-          </div>
-
-          <!-- Captured preview -->
-          <div class="file-preview" id="capturePreview" style="margin-bottom: 16px;">
-            <img id="capturedImg" src="" alt="Captured">
-            <p class="file-preview-name">Image captured ✅</p>
-            <button
-  type="button"
-  class="btn btn-primary btn-sm"
-  onclick="cropCapturedImage()"
-  style="margin-top:10px; width:100%;"
->
-  ✂ Crop Captured Image
-</button>
-          </div>
-
-          <div class="camera-controls">
-            <button type="button" class="btn btn-secondary" id="startCamBtn" onclick="startCamera()">
-              📷 Start Camera
-            </button>
-            <button type="button" class="btn btn-primary" id="captureBtn" onclick="capture()" disabled>
-              📸 Capture
-            </button>
-            <button type="button" class="btn btn-outline btn-sm" id="stopCamBtn" onclick="stopCamera()" style="display:none;">
-              ⏹ Stop
-            </button>
-          </div>
-        </div>
-      </div>
-
+<br>
       <!-- ===== PREDICT BAR ===== -->
       <div class="predict-bar">
         <div class="predict-info">
@@ -282,19 +294,78 @@
 let currentCropType = '';
   const video = document.getElementById('video');
 
-  async function startCamera() {
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-      video.srcObject = stream;
-      video.style.display = 'block';
-      document.getElementById('camPlaceholder').style.display = 'none';
-      document.getElementById('captureBtn').disabled = false;
-      document.getElementById('startCamBtn').style.display = 'none';
-      document.getElementById('stopCamBtn').style.display = 'flex';
-    } catch (err) {
-      alert('Camera access denied or not available: ' + err.message);
-    }
+  
+
+async function startCamera() {
+  try {
+    // Request camera permission first
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' } },
+      audio: false
+    });
+
+    // Now camera labels should be available
+    const devices = await navigator.mediaDevices.enumerateDevices();
+
+    const cameras = devices.filter(
+      device => device.kind === 'videoinput'
+    );
+
+    
+const preferredCamera =
+  cameras.find(camera =>
+    /ultra.?wide|0\.5x|0,5x/i.test(camera.label)
+  ) ||
+  cameras.find(camera =>
+    /back|rear|environment/i.test(camera.label)
+  );
+
+if (preferredCamera) {
+  // Stop the initial camera stream before switching.
+  stream.getTracks().forEach(track => track.stop());
+
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        deviceId: { exact: preferredCamera.deviceId },
+        width: { ideal: 1920 },
+        height: { ideal: 1080 }
+      },
+      audio: false
+    });
+  } catch (error) {
+    // Fall back to the default back camera.
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' } },
+      audio: false
+    });
   }
+}
+
+
+    video.srcObject = stream;
+    await video.play();
+
+    if (new URLSearchParams(window.location.search).get('iot') === '1') {
+  document.getElementById('readyStatus').textContent =
+    'Automatic scanning active. Waiting for the next object...';
+}
+
+    video.style.display = 'block';
+    document.getElementById('camPlaceholder').style.display = 'none';
+    document.getElementById('captureBtn').disabled = false;
+    document.getElementById('startCamBtn').style.display = 'none';
+    document.getElementById('stopCamBtn').style.display = 'flex';
+
+    document.getElementById('cameraInfo').textContent =
+  'Camera ready: ' + (stream.getVideoTracks()[0]?.label || 'Default camera');
+
+  } catch (err) {
+    alert('Camera access failed: ' + err.name + ' — ' + err.message);
+  }
+}
+
+
 
   function stopCamera() {
     if (stream) {
@@ -309,7 +380,7 @@ let currentCropType = '';
     document.getElementById('stopCamBtn').style.display = 'none';
   }
 
-  function capture() {
+  function capture(autoSubmit = false) {
 
   if (!stream) return;
 
@@ -376,6 +447,43 @@ let currentCropType = '';
 
     updateReadyStatus('camera');
 
+        if (autoSubmit && blob) {
+  const formData = new FormData();
+  formData.append('image', blob, 'capture.jpg');
+
+  fetch('/iot/phone-predict', {
+    method: 'POST',
+    body: formData
+  })
+  .then(async response => {
+    const data = await response.json();
+
+    console.log("Prediction response:", data);
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Server error: ' + response.status);
+    }
+
+    if (data.status === 'success') {
+      document.getElementById('cameraInfo').textContent =
+        `Prediction: ${data.prediction}
+Confidence: ${data.confidence}
+Risk: ${data.risk}
+Disposal: ${data.instruction}`;
+    } else {
+      throw new Error(data.error || 'Prediction unsuccessful');
+    }
+  })
+  .catch(error => {
+    console.error("Prediction error:", error);
+    document.getElementById('cameraInfo').textContent =
+      'Prediction failed: ' + error.message;
+  })
+  .finally(() => {
+    iotScanBusy = false;
+  });
+}
+
   }, 'image/jpeg', 0.95);
 }
   function clearCapturePreview() {
@@ -384,8 +492,8 @@ let currentCropType = '';
 
   function updateReadyStatus(source) {
     const el = document.getElementById('readyStatus');
-    if (source === 'file') el.innerHTML = '✅ <strong>File selected.</strong> Click Predict to classify.';
-    else if (source === 'camera') el.innerHTML = '✅ <strong>Image captured.</strong> Click Predict to classify.';
+    if (source === 'file') el.innerHTML = ' <strong>File selected.</strong> Click Predict to classify.';
+    else if (source === 'camera') el.innerHTML = ' <strong>Image captured.</strong> Click Predict to classify.';
     else el.textContent = 'Select an image via upload or camera capture above, then click Predict.';
   }
   // ===== CROPPER =====
@@ -503,6 +611,73 @@ function applyCrop(){
     btn.classList.add('loading');
     btn.disabled = true;
   });
+
+    // ---- Form submit loading state ----
+  document.getElementById('scanForm').addEventListener('submit', function (e) {
+    const btn = document.getElementById('predictBtn');
+    btn.classList.add('loading');
+    btn.disabled = true;
+  });
+
+    // ---- IoT automatic detection ----
+  let lastIoTDetectionId = null;
+  let iotScanBusy = false;
+
+  async function checkIoTDetection() {
+    try {
+      const response = await fetch('/iot/status', {
+        cache: 'no-store'
+      });
+
+      if (!response.ok) return;
+
+      const data = await response.json();
+      const currentId = Number(data.detection_count || 0);
+
+      // Record the starting ID without scanning an old detection.
+      if (lastIoTDetectionId === null) {
+        lastIoTDetectionId = currentId;
+        return;
+      }
+
+      if (currentId > lastIoTDetectionId) {
+        lastIoTDetectionId = currentId;
+
+        if (iotScanBusy) return;
+
+        if (!stream || video.readyState < 2) {
+          document.getElementById('readyStatus').textContent =
+            'Object detected! Start the camera to scan automatically.';
+          return;
+        }
+
+        iotScanBusy = true;
+        capture(true);
+      }
+    } catch (error) {
+      console.error('IoT status check failed:', error);
+    }
+  }
+
+  // Check the ESP32 detection status every second.
+  // Start polling only once.
+let iotPollingTimer = null;
+
+function startIoTPolling() {
+  if (!iotPollingTimer) {
+    iotPollingTimer = setInterval(checkIoTDetection, 1000);
+  }
+}
+
+startIoTPolling();
+
+  // Automatically start the camera every time Upload opens.
+window.addEventListener('pageshow', () => {
+  if (!stream) {
+    startCamera();
+  }
+});
+
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 </body>

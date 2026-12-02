@@ -330,7 +330,7 @@
           border-radius:12px;
           border:1px solid var(--border);
         ">
-        📅 Last updated:
+        LAST UPDATED:
         {{ last_updated if last_updated else "No data yet" }}
       </span>
 
@@ -438,7 +438,7 @@
       <!-- ===== CHART ===== -->
       <div class="chart-card">
 
-        <h3>📊 Category Distribution</h3>
+        <h3>CATEGORY DISTRIBUTION</h3>
 
         <div class="chart-wrapper">
           <canvas id="wasteChart"></canvas>
@@ -460,7 +460,7 @@
                width:100%;
                justify-content:center;
              ">
-            📄 Export Data as PDF
+             Export Data as PDF
           </a>
 
           <button
@@ -471,7 +471,7 @@
               justify-content:center;
             "
           >
-            📧 Send Report to Email
+            SEND REPORT TO EMAIL
           </button>
 
           <div
@@ -488,8 +488,24 @@
               font-weight:600;
             "
           >
-            ✅ Report Sent Successfully
-          </div>
+            Report Sent Successfully
+          
+                      </div>
+
+          <!-- ===== IoT SYSTEM BUTTON ===== -->
+          <a
+            href="/iot"
+            class="btn btn-primary btn-sm"
+            style="
+              display:flex;
+              width:100%;
+              justify-content:center;
+              margin-top:12px;
+              box-sizing:border-box;
+            "
+          >
+             Open IoT System
+          </a>
 
         </div>
 
@@ -716,7 +732,7 @@
           onclick="deleteSelected()"
           style="margin-top:12px;"
         >
-          🗑️ Delete Selected
+           Delete Selected
         </button>
 
       </div>

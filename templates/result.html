@@ -321,6 +321,16 @@ function toggleHeatmap() {
     heatmapVisible = false;
   }
 }
+
+  // Return to Upload only after an automatic IoT scan.
+  if (sessionStorage.getItem('safewaste_iot_return') === '1') {
+    sessionStorage.removeItem('safewaste_iot_return');
+
+    setTimeout(() => {
+      window.location.replace('/upload?iot=1');
+    }, 4000);
+  }
+
 </script>
 
 </body>

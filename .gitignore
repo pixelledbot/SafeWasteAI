@@ -14,3 +14,9 @@ classes.pth
 logo.png
 report.pdf
 heatmaps/
+172.20.10.3+2-key.pem
+172.20.10.3+2.pem
+rootCA.cer
+rootCA.pem
+server-key.pem
+server.pem
